@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GECI Dukki Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 450px;
+            height: 90vh;
+            max-height: 750px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 20px;
+            background-color: #003366;
+            color: #fff;
+            text-align: center;
+            position: relative;
+        }
+
+        .college-logo {
+            width: 40px;
+            height: 40px;
+            background-color: #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            left: 20px;
+            top: 15px;
+            color: #003366;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 12px 15px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .bot-message {
+            background-color: #e6f2ff;
+            border-top-left-radius: 5px;
+            align-self: flex-start;
+            color: #333;
+        }
+
+        .user-message {
+            background-color: #003366;
+            border-top-right-radius: 5px;
+            align-self: flex-end;
+            color: #fff;
+        }
+
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .option-button {
+            background-color: #fff;
+            border: 1px solid #003366;
+            color: #003366;
+            padding: 8px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .option-button:hover {
+            background-color: #003366;
+            color: #fff;
+        }
+
+        .chat-input {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            border-top: 1px solid #eee;
+            background-color: #fff;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .chat-input button {
+            background-color: #003366;
+            color: #fff;
+            border: none;
+            width: 50px;
+            height: 40px;
+            border-radius: 50%;
+            margin-left: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-input button:hover {
+            background-color: #00264d;
+        }
+
+        .typing-indicator {
+            display: flex;
+            padding: 10px 15px;
+            background-color: #e6f2ff;
+            border-radius: 18px;
+            border-top-left-radius: 5px;
+            align-self: flex-start;
+            width: fit-content;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #003366;
+            border-radius: 50%;
+            margin: 0 2px;
+            opacity: 0.6;
+            animation: typing 1.5s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes typing {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .date-divider {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .date-divider::before,
+        .date-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 35%;
+            height: 1px;
+            background-color: #ddd;
+        }
+
+        .date-divider::before {
+            left: 0;
+        }
+
+        .date-divider::after {
+            right: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="chat-header">
+            <div class="college-logo">GE</div>
+            <h3>GECI Assistant</h3>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="date-divider">Today</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Type your message here..." autocomplete="off">
+            <button id="sendBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const chatBody = document.getElementById('chatBody');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        // College information database
+        const collegeInfo = {
+            principal: {
+                name: "Dr. Baiju Sasidharan",
+                info: "Dr. Baiju Sasidharan  is the Principal of Government Engineering College Idukki with over 25 years of experience in education and administration."
+            },
+            hod: {
+                "computer science": {
+                    name: "Dr. Madhu K P",
+                    info: "Dr. Madhu K P heads the Computer Science department  and qualified with PhD in Computer Science and Engineering and 20 years of teaching experience."
+                },
+                "information technology": {
+                    name: "Dr.Vijayanand K S",
+                    info: "Dr. Vijayanand K S  leads the Information Technology department ,qualified Ph.D, M.E. in Computer Science and Engineering, B.Tech in Information Technology,and has 21 years of teaching experience."
+                },
+                "electrical and electronics": {
+                    name: "Dr. A Dolly Mary",
+                    info: "Dr.A Dolly Mary has over 22 years of teaching experience"
+                },
+                "electronics and communication": {
+                    name: "Dr. Manju Manuel",
+                    info: "PROFESSOR AND HEAD DEPT OF ECE,GOVT ENGG COLLEGE PAINAVU,IDUKKI IEEE MEMBERSHIP NO. 91176977 GOOGLE SCHOLAR H INDEX :9 Publications:GOOGLE SCHOLAR : https://scholar.google.com/citations?hl=en&user=PGDvhBMAAAAJ AWARDS II Rank, B.Tech, CUSAT, 1995 Best Teacher Award ,R.I.T,2006 III Rank,Predegree,M.G Uty,1991 AREAS OF INTEREST Signal processing, Optimization techniques CONTACT manju.manuel@gmail.com RESPONSIBILITIES HELD • BOARD OF STUDIES MEMBER(RESEARCH) ,KTU , SINCE 2022 • IEEEWIE FACULTY ADVISOR, GEC IDUKKI, MARCH 2024 TILL PRESENT • DOCTORAL COMMITTEE CHAIRMAN OF 5 RESEARCH SCHOLARS UNDER KTU since 2023. • IQAC COORDINATOR, RIT,KOTTAYAM (MAY 2019 TO JANUARY 2023) • GENERAL CHAIR, SECOND IEEE INTERNATIONAL CONFERENCE ON NEXT GENERATION INTELLIGENT SYSTEMS, JULY 2022 • COORDINATOR, FIRST IEEE INTERNATIONAL CONFERENCE ON NEXT GENERATION INTELLIGENT SYSTEMS , SEPTEMBER 2016 • SECRETARY, RIT ALUMNI ASSOCIATION,DECEMBER 15 TO JUNE 2017 • CHAIRMAN ,MTECH ECE CLUSTER IV (2017-2021)."
+                },
+                "mechanical": {
+                    name: "Dr. Raghunathan Rajesh",
+                    info: "Dr. Raghunathan Rajesh  has over 25 years of teaching experience with interest in ergonomics, safety, design, career and materials engineering. He is an active researcher with numerous high quality publications, has handled projects worth more than 50 lakhs, is part of numerous doctoral committees and member of professional bodies such as ISTE, IIIE and ISE.."
+                }
+            },
+            departments: {
+                "computer science": "The Computer Science Engineering department offers BTech and MTech programs with focus on programming, algorithms, data structures, and the latest computing technologies.",
+                "information technology": "The Information Technology department offers BTech and MTech programs with specialization in software development, data management, and IT infrastructure.",
+                "electrical and electronics": "The Electrical and Electronics Engineering department offers BTech and MTech programs covering power systems, control systems, and electrical machines.",
+                "electronics and communication": "The Electronics and Communication Engineering department offers BTech and MTech programs with focus on communication systems, signal processing, and embedded systems.",
+                "mechanical Engineering": "The Mechanical Engineering department offers BTech and MTech programs covering design, thermal engineering, manufacturing, and industrial engineering.",
+            },
+            programs: {
+                btech: "The BTech program is a 4-year undergraduate engineering degree offered in Computer Science, Information Technology, Electrical and Electronics, Electronics and Communication, and Mechanical Engineering.",
+                mtech: "The MTech program is a 2-year postgraduate engineering degree with specializations available in all five departments."
+            },
+            placement: "The Placement Cell at GECI Dukki has an excellent track record with 85% placement rate. Top recruiters include TCS, Infosys, Wipro, Amazon, and Microsoft. The cell organizes regular placement training, mock interviews, and industry visits.",
+            facilities: "GECI Dukki offers modern facilities including air-conditioned classrooms, 24/7 Wi-Fi, fully equipped laboratories, hostels for boys and girls, cafeteria, gym, and sports facilities.",
+            library: "The college library houses over 50,000 books, e-journals, digital resources, and subscribes to IEEE and other major technical journals. The library is open from 8:00 AM to 8:00 PM on weekdays.",
+            clubs: "GECI Dukki has several active clubs including Coding Club, Robotics Club, Cultural Club, Literary Club, Sports Club, Photography Club, and IEEE Student Chapter.",
+            address: "Government Engineering College Idukki, Painavu P.O, Idukki, Kerala - 685603",
+            about: "Government Engineering College Idukki (GECI) was established in 2000 and is affiliated to APJ Abdul Kalam Technological University. The college is approved by AICTE and offers quality technical education with state-of-the-art infrastructure and experienced faculty."
+        };
+
+        // Greetings and common responses
+        const greetings = ["hi", "hello", "hey", "greetings", "howdy"];
+        const farewells = ["bye", "goodbye", "see you", "see ya", "farewell"];
+        const thanks = ["thank you", "thanks", "thank you so much", "thanks a lot", "appreciate it"];
+
+        // Initial bot message
+        window.onload = () => {
+            setTimeout(() => {
+                addBotMessage("Hello! I'm the GEC Idukki virtual assistant. How can I help you today?", true);
+            }, 1000);
+        };
+
+        // Add event listeners
+        sendBtn.addEventListener('click', handleUserMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleUserMessage();
+            }
+        });
+
+        // Handle user messages
+        function handleUserMessage() {
+            const message = userInput.value.trim();
+            if (message === '') return;
+
+            // Add user message to chat
+            addUserMessage(message);
+            userInput.value = '';
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Process message and generate response after a short delay
+            setTimeout(() => {
+                removeTypingIndicator();
+                const response = generateResponse(message.toLowerCase());
+                addBotMessage(response.message, response.showOptions);
+            }, 1000 + Math.random() * 1000); // Random delay between 1-2 seconds
+        }
+
+        // Add bot message to chat
+        function addBotMessage(message, showOptions = false) {
+            const msgElement = document.createElement('div');
+            msgElement.className = 'message bot-message';
+            msgElement.innerHTML = message;
+            chatBody.appendChild(msgElement);
+
+            // Add quick reply options if needed
+            if (showOptions) {
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'options-container';
+                const options = [
+                    'About GECI',
+                    'Departments',
+                    'Programs',
+                    'Principal',
+                    'Placements',
+                    'Facilities',
+                    'Contact'
+                ];
+
+                options.forEach(option => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-button';
+                    btn.innerText = option;
+                    btn.addEventListener('click', () => {
+                        addUserMessage(option);
+
+                        showTypingIndicator();
+
+                        setTimeout(() => {
+                            removeTypingIndicator();
+                            const response = generateResponse(option.toLowerCase());
+                            addBotMessage(response.message, false);
+                        }, 800);
+                    });
+                    optionsContainer.appendChild(btn);
+                });
+
+                chatBody.appendChild(optionsContainer);
+            }
+
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        // Add user message to chat
+        function addUserMessage(message) {
+            const msgElement = document.createElement('div');
+            msgElement.className = 'message user-message';
+            msgElement.textContent = message;
+            chatBody.appendChild(msgElement);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'typing-indicator';
+            typingIndicator.id = 'typingIndicator';
+
+            for (let i = 0; i < 3; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'typing-dot';
+                typingIndicator.appendChild(dot);
+            }
+
+            chatBody.appendChild(typingIndicator);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        // Remove typing indicator
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        // Generate response based on user message
+        function generateResponse(message) {
+            // Check for greetings
+            if (greetings.some(greeting => message.includes(greeting))) {
+                return {
+                    message: "Hello! How can I assist you with information about GECI Dukki today?",
+                    showOptions: true
+                };
+            }
+
+            // Check for farewells
+            if (farewells.some(farewell => message.includes(farewell))) {
+                return {
+                    message: "Thank you for chatting with the GECI Dukki assistant. Have a great day!",
+                    showOptions: false
+                };
+            }
+
+            // Check for thanks
+            if (thanks.some(thank => message.includes(thank))) {
+                return {
+                    message: "You're welcome! Is there anything else I can help you with?",
+                    showOptions: true
+                };
+            }
+
+            // Check for principal information
+            if (message.includes("principal")) {
+                return {
+                    message: `<strong>${collegeInfo.principal.name}</strong> - ${collegeInfo.principal.info}`,
+                    showOptions: false
+                };
+            }
+
+            // Check for HOD information
+            if (message.includes("hod") || message.includes("head of department")) {
+                // Check if specific department is mentioned
+                for (const dept in collegeInfo.hod) {
+                    if (message.includes(dept)) {
+                        return {
+                            message: `<strong>HOD of ${dept.charAt(0).toUpperCase() + dept.slice(1)}</strong>: ${collegeInfo.hod[dept].name} - ${collegeInfo.hod[dept].info}`,
+                            showOptions: false
+                        };
+                    }
+                }
+
+                // If no specific department is mentioned
+                let response = "Here are the Heads of Departments at GECI Dukki:<br><br>";
+                for (const dept in collegeInfo.hod) {
+                    response += `<strong>${dept.charAt(0).toUpperCase() + dept.slice(1)}</strong>: ${collegeInfo.hod[dept].name}<br>`;
+                }
+                return {
+                    message: response,
+                    showOptions: false
+                };
+            }
+
+            // Check for departments
+            if (message.includes("department") || message.includes("departments")) {
+                // Check if specific department is mentioned
+                for (const dept in collegeInfo.departments) {
+                    if (message.includes(dept)) {
+                        return {
+                            message: `<strong>${dept.charAt(0).toUpperCase() + dept.slice(1)} Department</strong>: ${collegeInfo.departments[dept]}`,
+                            showOptions: false
+                        };
+                    }
+                }
+
+                // If no specific department is mentioned
+                let response = "GECI Dukki offers the following departments:<br><br>";
+                for (const dept in collegeInfo.departments) {
+                    response += `<strong>${dept.charAt(0).toUpperCase() + dept.slice(1)}</strong><br>`;
+                }
+                response += "<br>Which department would you like to know more about?";
+                return {
+                    message: response,
+                    showOptions: false
+                };
+            }
+
+            // Check for programs
+            if (message.includes("program") || message.includes("course") || message.includes("btech") || message.includes("mtech")) {
+                if (message.includes("btech") || message.includes("b.tech") || message.includes("bachelor")) {
+                    return {
+                        message: `<strong>BTech Program</strong>: ${collegeInfo.programs.btech}`,
+                        showOptions: false
+                    };
+                } else if (message.includes("mtech") || message.includes("m.tech") || message.includes("master")) {
+                    return {
+                        message: `<strong>MTech Program</strong>: ${collegeInfo.programs.mtech}`,
+                        showOptions: false
+                    };
+                } else {
+                    return {
+                        message: `<strong>Academic Programs at GECI Dukki</strong>:<br><br>
+                        <strong>BTech</strong>: ${collegeInfo.programs.btech}<br><br>
+                        <strong>MTech</strong>: ${collegeInfo.programs.mtech}`,
+                        showOptions: false
+                    };
+                }
+            }
+
+            // Check for placement
+            if (message.includes("placement") || message.includes("job") || message.includes("career") || message.includes("recruit")) {
+                return {
+                    message: `<strong>Placements at GECI Dukki</strong>: ${collegeInfo.placement}`,
+                    showOptions: false
+                };
+            }
+
+            // Check for facilities
+            if (message.includes("facilit") || message.includes("amenities") || message.includes("infrastructure")) {
+                return {
+                    message: `<strong>Campus Facilities</strong>: ${collegeInfo.facilities}`,
+                    showOptions: false
+                };
+            }
+
+            // Check for library
+            if (message.includes("library") || message.includes("book") || message.includes("journal")) {
+                return {
+                    message: `<strong>College Library</strong>: ${collegeInfo.library}`,
+                    showOptions: false
+                };
+            }
+
+            // Check for clubs
+            if (message.includes("club") || message.includes("societ") || message.includes("extracurricular")) {
+                return {
+                    message: `<strong>Student Clubs</strong>: ${collegeInfo.clubs}`,
+                    showOptions: false
+                };
+            }
+
+            // Check for address or location or contact
+            if (message.includes("address") || message.includes("location") || message.includes("where") || message.includes("contact")) {
+                return {
+                    message: `<strong>Address</strong>: ${collegeInfo.address}<br><br>
+                    <strong>Phone</strong>: +91-4862-232477<br>
+                    <strong>Email</strong>: principal@gecidukki.ac.in<br>
+                    <strong>Website</strong>: www.gecidukki.ac.in`,
+                    showOptions: false
+                };
+            }
+
+            // Check for about
+            if (message.includes("about") || message.includes("college") || message.includes("geci") || message.includes("history")) {
+                return {
+                    message: `<strong>About GECI Dukki</strong>: ${collegeInfo.about}`,
+                    showOptions: false
+                };
+            }
+
+            // Default response for unrecognized queries
+            return {
+                message: "I'm not sure I understand. You can ask me about the Principal, HODs, departments, programs, placements, facilities, library, clubs, or contact information of GECI Dukki.",
+                showOptions: true
+            };
+        }
+    </script>
+</body>
+</html>

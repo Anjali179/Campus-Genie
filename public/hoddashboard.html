@@ -1,0 +1,1114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Genie - HOD Dashboard</title>
+
+<style>
+:root {
+    --primary: #4CAF50;
+    --primary-hover: #45a049;
+    --danger: #F44336;
+    --danger-hover: #d32f2f;
+    --blue: #2196F3;
+    --background: #1e1e1e;
+    --sidebar: #252525;
+    --card: #2a2a2a;
+    --input: #333;
+    --border: #444;
+    --white: #fff;
+    --muted: #aaa;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: var(--background);
+    color: var(--white);
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 290px;
+    min-width: 290px;
+    background: var(--sidebar);
+    padding: 25px 20px;
+    border-right: 1px solid #333;
+}
+
+.profile-section {
+    text-align: center;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #444;
+}
+
+.profile-image-container {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 15px;
+}
+
+.profile-image {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #444;
+}
+
+.profile-image-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.profile-image-container:hover .profile-image-overlay {
+    opacity: 1;
+}
+
+.profile-image-overlay span {
+    font-size: 12px;
+}
+
+#photoInput {
+    display: none;
+}
+
+.profile-name {
+    font-size: 22px;
+    margin-bottom: 7px;
+    text-transform: uppercase;
+}
+
+.profile-id {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.profile-details {
+    margin-top: 25px;
+}
+
+.profile-detail {
+    margin-bottom: 20px;
+}
+
+.profile-detail strong {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.profile-detail span {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* MAIN CONTENT */
+
+.main-content {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+}
+
+.header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+.college-name {
+    text-align: center;
+    color: var(--primary);
+    font-size: 22px;
+    margin: 25px 0;
+}
+
+/* FILTERS */
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.filter-select,
+.search-input {
+    padding: 12px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--input);
+    color: var(--white);
+    font-size: 14px;
+}
+
+.filter-select {
+    min-width: 190px;
+}
+
+.search-input {
+    flex: 1;
+    min-width: 220px;
+}
+
+/* BUTTONS */
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.refresh-btn {
+    background: var(--blue);
+    color: white;
+    padding: 10px 17px;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.refresh-btn:hover {
+    background: #1976D2;
+}
+
+.top-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+/* TABS */
+
+.tab-nav {
+    display: flex;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    padding: 13px 20px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+/* REQUEST CARDS */
+
+.requests-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.request-card {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 22px;
+    border: 1px solid #333;
+    transition: 0.2s;
+}
+
+.request-card:hover {
+    border-color: #555;
+}
+
+.request-header {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 13px;
+    margin-bottom: 18px;
+}
+
+.request-title {
+    color: var(--primary);
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.request-timestamp {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.request-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.detail-label {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.detail-value {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.request-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 15px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    padding: 9px 17px;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.approve-btn {
+    background: var(--primary);
+}
+
+.approve-btn:hover {
+    background: var(--primary-hover);
+}
+
+.reject-btn {
+    background: var(--danger);
+}
+
+.reject-btn:hover {
+    background: var(--danger-hover);
+}
+
+.view-btn {
+    background: var(--blue);
+}
+
+/* STATUS */
+
+.status-badge {
+    padding: 7px 13px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-pending {
+    background: #FF9800;
+    color: #111;
+}
+
+.status-approved {
+    background: var(--primary);
+    color: white;
+}
+
+.status-rejected {
+    background: var(--danger);
+    color: white;
+}
+
+/* EMPTY STATE */
+
+.empty-state {
+    background: var(--card);
+    padding: 45px 20px;
+    border-radius: 8px;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* TOAST */
+
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 2000;
+}
+
+.toast {
+    background: #333;
+    color: white;
+    padding: 14px 20px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border-left: 4px solid var(--blue);
+    max-width: 350px;
+}
+
+.toast.success {
+    border-left-color: var(--primary);
+}
+
+.toast.error {
+    border-left-color: var(--danger);
+}
+
+.toast.warning {
+    border-left-color: #FF9800;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 800px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .main-content {
+        padding: 18px;
+    }
+
+    .request-details {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-select,
+    .search-input {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="profile-section">
+
+            <div class="profile-image-container">
+
+                <img
+                    id="profileImageDisplay"
+                    class="profile-image"
+                    src="https://placehold.co/120x120?text=HOD"
+                    alt="HOD Profile"
+                >
+
+                <div
+                    class="profile-image-overlay"
+                    onclick="document.getElementById('photoInput').click()"
+                >
+                    <span>Change Photo</span>
+                </div>
+
+                <input
+                    type="file"
+                    id="photoInput"
+                    accept="image/jpeg,image/png,image/gif"
+                >
+
+            </div>
+
+            <h2 class="profile-name" id="hodName">HOD</h2>
+
+            <p class="profile-id" id="hodId">Department Head</p>
+
+        </div>
+
+        <h4 style="margin-top:25px;">DETAILS</h4>
+
+        <div class="profile-details">
+
+            <div class="profile-detail">
+                <strong>Department</strong>
+                <span id="hodDepartment">Information Technology</span>
+            </div>
+
+            <div class="profile-detail">
+                <strong>Designation</strong>
+                <span>Professor & Head</span>
+            </div>
+
+            <div class="profile-detail">
+                <strong>Email</strong>
+                <span id="hodEmail">-</span>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <div class="header">
+
+            <h1>Department Dashboard</h1>
+
+            <div class="filters">
+
+                <select class="filter-select" id="typeFilter">
+
+                    <option value="all">All Request Types</option>
+
+                    <option value="certificate">Certificate Request</option>
+
+                    <option value="recommendation">Recommendation</option>
+
+                    <option value="attestation">Attestation</option>
+
+                    <option value="refund">Fee Refund</option>
+
+                </select>
+
+                <input
+                    type="text"
+                    class="search-input"
+                    id="searchInput"
+                    placeholder="Search by student name or ID..."
+                >
+
+            </div>
+
+        </div>
+
+
+        <div class="top-actions">
+
+            <button class="refresh-btn" id="refreshBtn">
+                Refresh Requests
+            </button>
+
+        </div>
+
+
+        <h2 class="college-name">
+            GOVERNMENT ENGINEERING COLLEGE IDUKKI
+        </h2>
+
+
+        <div class="tab-nav">
+
+            <button class="tab-btn active" data-status="all">
+                Faculty Approved Requests
+            </button>
+
+        </div>
+
+
+        <div class="requests-container" id="requestsContainer">
+
+            <div class="empty-state">
+                Loading requests...
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+// ======================================
+// TOAST NOTIFICATION
+// ======================================
+
+function showToast(message, type = "success") {
+
+    const container = document.getElementById("toastContainer");
+
+    const toast = document.createElement("div");
+
+    toast.className = `toast ${type}`;
+
+    toast.textContent = message;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.remove();
+    }, 3500);
+
+}
+
+
+// ======================================
+// AUTHENTICATION
+// ======================================
+
+function getToken() {
+
+    return localStorage.getItem("token");
+
+}
+
+
+// ======================================
+// HOD PROFILE
+// ======================================
+
+function loadHODProfile() {
+
+    document.getElementById("hodName").textContent =
+        localStorage.getItem("username") || "HOD";
+
+    document.getElementById("hodId").textContent =
+        localStorage.getItem("userId") || "Department Head";
+
+    document.getElementById("hodEmail").textContent =
+        localStorage.getItem("email") || "-";
+
+    document.getElementById("hodDepartment").textContent =
+        localStorage.getItem("department") || "Information Technology";
+
+}
+
+
+// ======================================
+// REQUEST DATA
+// ======================================
+
+let approvedRequests = [];
+
+
+// ======================================
+// FETCH FACULTY-APPROVED REQUESTS
+// ======================================
+
+async function fetchApprovedRequests() {
+
+    const token = getToken();
+
+    const container =
+        document.getElementById("requestsContainer");
+
+    if (!token) {
+
+        container.textContent = "Please log in to access this dashboard.";
+
+        showToast("Authentication required. Please log in.", "error");
+
+        return;
+    }
+
+    container.textContent = "Loading requests...";
+
+    try {
+
+        const response = await fetch("/api/requests/approved", {
+
+            method: "GET",
+
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+
+        });
+
+        const data = await response.json();
+
+        if (response.status === 401 || response.status === 403) {
+
+            container.textContent = "You are not authorized to access these requests.";
+
+            showToast(data.message || "Access denied.", "error");
+
+            return;
+        }
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message || "Failed to fetch approved requests."
+            );
+
+        }
+
+        if (!Array.isArray(data)) {
+
+            throw new Error("Unexpected server response.");
+
+        }
+
+        approvedRequests = data;
+
+        renderRequests();
+
+    } catch (error) {
+
+        console.error("Fetch approved requests error:", error);
+
+        container.textContent = "Unable to load requests. Please try again.";
+
+        showToast(error.message, "error");
+
+    }
+
+}
+
+
+// ======================================
+// SAFE DETAIL CREATION
+// ======================================
+
+function createDetail(label, value) {
+
+    const item = document.createElement("div");
+
+    item.className = "detail-item";
+
+    const detailLabel = document.createElement("div");
+
+    detailLabel.className = "detail-label";
+
+    detailLabel.textContent = label;
+
+    const detailValue = document.createElement("div");
+
+    detailValue.className = "detail-value";
+
+    detailValue.textContent =
+        value === undefined || value === null || value === ""
+            ? "-"
+            : String(value);
+
+    item.append(detailLabel, detailValue);
+
+    return item;
+
+}
+
+
+// ======================================
+// RENDER REQUESTS
+// ======================================
+
+function renderRequests() {
+
+    const container =
+        document.getElementById("requestsContainer");
+
+    container.replaceChildren();
+
+    const search =
+        document.getElementById("searchInput")
+            .value.trim().toLowerCase();
+
+    const type =
+        document.getElementById("typeFilter").value;
+
+
+    const filtered = approvedRequests.filter(request => {
+
+        const matchesSearch =
+            String(request.studentName || "")
+                .toLowerCase().includes(search) ||
+
+            String(request.studentId || "")
+                .toLowerCase().includes(search);
+
+        const requestType =
+            String(request.requestType || "").toLowerCase();
+
+        const matchesType =
+            type === "all" || requestType.includes(type);
+
+        return matchesSearch && matchesType;
+
+    });
+
+
+    if (filtered.length === 0) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "empty-state";
+
+        empty.textContent =
+            "No faculty-approved requests are available for HOD review.";
+
+        container.appendChild(empty);
+
+        return;
+
+    }
+
+
+    filtered.forEach(request => {
+
+        const card = document.createElement("div");
+
+        card.className = "request-card";
+
+
+        // HEADER
+
+        const header = document.createElement("div");
+
+        header.className = "request-header";
+
+
+        const title = document.createElement("div");
+
+        title.className = "request-title";
+
+        title.textContent =
+            request.requestType || "Student Request";
+
+
+        const timestamp = document.createElement("div");
+
+        timestamp.className = "request-timestamp";
+
+        const date = request.submittedAt
+            ? new Date(request.submittedAt)
+            : null;
+
+        timestamp.textContent =
+            date && !isNaN(date.getTime())
+                ? date.toLocaleString()
+                : "Date unavailable";
+
+
+        header.append(title, timestamp);
+
+
+        // DETAILS
+
+        const details = document.createElement("div");
+
+        details.className = "request-details";
+
+        details.append(
+
+            createDetail("Student Name", request.studentName),
+
+            createDetail("Student ID", request.studentId),
+
+            createDetail("Course", request.course),
+
+            createDetail("Branch", request.branch),
+
+            createDetail("University", request.university),
+
+            createDetail("Registration Number", request.registrationNo),
+
+            createDetail("College Admission Number", request.collegeAdmissionNo),
+
+            createDetail("Semester", request.semester),
+
+            createDetail("Phone", request.phone),
+
+            createDetail("Reason", request.reason),
+
+            createDetail("Hostel Details", request.hostelDetails),
+
+            createDetail("TC Details", request.tcNo)
+
+        );
+
+
+        // ACTIONS
+
+        const actions = document.createElement("div");
+
+        actions.className = "request-actions";
+
+
+        const status = document.createElement("span");
+
+        status.className = "status-badge status-pending";
+
+        status.textContent = "Approved by Faculty";
+
+
+        const buttons = document.createElement("div");
+
+        buttons.className = "action-buttons";
+
+
+        const approveButton = document.createElement("button");
+
+        approveButton.className = "action-btn approve-btn";
+
+        approveButton.textContent = "Approve & Forward";
+
+
+        approveButton.addEventListener("click", () => {
+
+            updateRequest(request._id, "approve", approveButton);
+
+        });
+
+
+        const rejectButton = document.createElement("button");
+
+        rejectButton.className = "action-btn reject-btn";
+
+        rejectButton.textContent = "Reject";
+
+
+        rejectButton.addEventListener("click", () => {
+
+            updateRequest(request._id, "reject", rejectButton);
+
+        });
+
+
+        buttons.append(approveButton, rejectButton);
+
+        actions.append(status, buttons);
+
+        card.append(header, details, actions);
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// ======================================
+// APPROVE OR REJECT REQUEST
+// ======================================
+
+async function updateRequest(requestId, action, button) {
+
+    const token = getToken();
+
+    if (!token) {
+
+        showToast("Please log in again.", "error");
+
+        return;
+
+    }
+
+    const actionText =
+        action === "approve" ? "approve and forward" : "reject";
+
+    if (!confirm(`Are you sure you want to ${actionText} this request?`)) {
+
+        return;
+
+    }
+
+    button.disabled = true;
+
+    button.textContent = "Processing...";
+
+
+    try {
+
+        const response = await fetch(
+            `/api/requests/${encodeURIComponent(requestId)}/${action}`,
+            {
+                method: "PUT",
+
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message || `Failed to ${action} request.`
+            );
+
+        }
+
+
+        showToast(
+            data.message ||
+            (action === "approve"
+                ? "Request approved and forwarded to Office."
+                : "Request rejected successfully."),
+            action === "approve" ? "success" : "warning"
+        );
+
+
+        await fetchApprovedRequests();
+
+
+    } catch (error) {
+
+        console.error("Request update error:", error);
+
+        showToast(error.message, "error");
+
+        button.disabled = false;
+
+        button.textContent =
+            action === "approve" ? "Approve & Forward" : "Reject";
+
+    }
+
+}
+
+
+// ======================================
+// SEARCH AND FILTER
+// ======================================
+
+document.getElementById("searchInput").addEventListener(
+    "input",
+    renderRequests
+);
+
+document.getElementById("typeFilter").addEventListener(
+    "change",
+    renderRequests
+);
+
+
+// ======================================
+// REFRESH
+// ======================================
+
+document.getElementById("refreshBtn").addEventListener(
+    "click",
+    fetchApprovedRequests
+);
+
+
+// ======================================
+// PROFILE PHOTO UPLOAD
+// ======================================
+
+document.getElementById("photoInput").addEventListener(
+    "change",
+    function(event) {
+
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        const validTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/gif"
+        ];
+
+        if (!validTypes.includes(file.type)) {
+
+            showToast("Please select a JPEG, PNG or GIF image.", "error");
+
+            event.target.value = "";
+
+            return;
+
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+
+            showToast("Image must be smaller than 5MB.", "error");
+
+            event.target.value = "";
+
+            return;
+
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+
+            document.getElementById("profileImageDisplay").src =
+                e.target.result;
+
+            showToast("Profile photo updated.", "success");
+
+        };
+
+        reader.readAsDataURL(file);
+
+    }
+);
+
+
+// ======================================
+// INITIALIZE DASHBOARD
+// ======================================
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    loadHODProfile();
+
+    fetchApprovedRequests();
+
+});
+
+</script>
+
+</body>
+</html>

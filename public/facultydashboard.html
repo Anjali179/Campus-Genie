@@ -1,0 +1,1044 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Genie - Faculty Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #1e1e1e;
+            color: white;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+            background: #252525;
+            padding: 20px;
+            border-right: 1px solid #333;
+        }
+
+        .profile-section {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .profile-image-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #333;
+        }
+
+        .profile-image-overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .profile-image-container:hover .profile-image-overlay {
+            opacity: 1;
+        }
+
+        #photoInput {
+            display: none;
+        }
+
+        .faculty-name {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .faculty-id {
+            font-size: 14px;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        .faculty-details {
+            margin-top: 25px;
+        }
+
+        .faculty-details p {
+            margin-bottom: 15px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 30px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 15px;
+        }
+
+        .section-title {
+            color: #4CAF50;
+            font-size: 22px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filter-dropdown,
+        .search-input {
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid #444;
+            background: #333;
+            color: white;
+            font-size: 14px;
+        }
+
+        .filter-dropdown {
+            min-width: 180px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #444;
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            padding: 12px 18px;
+            cursor: pointer;
+            border: none;
+            border-bottom: 3px solid transparent;
+            background: transparent;
+            color: #ccc;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .tab.active {
+            border-bottom-color: #4CAF50;
+            color: #4CAF50;
+        }
+
+        .request-card {
+            background: #2a2a2a;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 22px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 12px;
+        }
+
+        .request-type {
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .request-date {
+            color: #aaa;
+            font-size: 13px;
+        }
+
+        .student-info p {
+            margin-bottom: 9px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .request-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 18px;
+            padding-top: 15px;
+            border-top: 1px solid #444;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #FF9800;
+            color: #000;
+        }
+
+        .status-approved {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .status-rejected {
+            background: #F44336;
+            color: white;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .approve-btn,
+        .reject-btn,
+        .refresh-btn {
+            padding: 9px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .approve-btn {
+            background: #4CAF50;
+        }
+
+        .approve-btn:hover {
+            background: #45a049;
+        }
+
+        .reject-btn {
+            background: #F44336;
+        }
+
+        .reject-btn:hover {
+            background: #d32f2f;
+        }
+
+        .refresh-btn {
+            background: #2196F3;
+        }
+
+        .refresh-btn:hover {
+            background: #0b7dda;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .no-requests {
+            text-align: center;
+            padding: 45px 20px;
+            color: #aaa;
+            background: #2a2a2a;
+            border-radius: 8px;
+        }
+
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .notification {
+            background: #333;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #2196F3;
+            max-width: 350px;
+        }
+
+        .notification.success {
+            border-left-color: #4CAF50;
+        }
+
+        .notification.error {
+            border-left-color: #F44336;
+        }
+
+        .top-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 800px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .main-content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="notification-container" id="notificationContainer"></div>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="profile-section">
+
+            <div class="profile-image-container">
+
+                <img
+                    id="profileImageDisplay"
+                    class="profile-image"
+                    src="https://placehold.co/120x120?text=Faculty"
+                    alt="Faculty Profile"
+                >
+
+                <div
+                    class="profile-image-overlay"
+                    onclick="document.getElementById('photoInput').click()"
+                >
+                    <span>Change Photo</span>
+                </div>
+
+                <input
+                    type="file"
+                    id="photoInput"
+                    accept="image/jpeg,image/png,image/gif"
+                >
+
+            </div>
+
+            <h2 class="faculty-name" id="facultyName">Faculty</h2>
+
+            <p class="faculty-id" id="facultyId">Faculty ID</p>
+
+        </div>
+
+        <div class="faculty-details">
+
+            <p><strong>Department:</strong>
+                <span id="facultyDepartment">-</span>
+            </p>
+
+            <p><strong>Designation:</strong>
+                <span>Faculty</span>
+            </p>
+
+            <p><strong>Email:</strong>
+                <span id="facultyEmail">-</span>
+            </p>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <h1 class="page-title">Student Requests</h1>
+
+        <div class="top-actions">
+            <button class="refresh-btn" id="refreshBtn">
+                Refresh Requests
+            </button>
+        </div>
+
+        <div class="filter-section">
+
+            <select class="filter-dropdown" id="typeFilter">
+
+                <option value="all">All Request Types</option>
+
+                <option value="certificate">Certificates</option>
+
+                <option value="recommendation">Recommendation</option>
+
+                <option value="attestation">Attestation</option>
+
+                <option value="refund">Fee Refund</option>
+
+            </select>
+
+            <input
+                type="text"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search by student name or ID..."
+            >
+
+        </div>
+
+
+        <div class="tabs">
+
+            <button class="tab active" data-status="Pending">
+                Pending Requests
+            </button>
+
+            <button class="tab" data-status="all">
+                All Loaded Requests
+            </button>
+
+        </div>
+
+
+        <h2 class="section-title">
+            GOVERNMENT ENGINEERING COLLEGE IDUKKI
+        </h2>
+
+
+        <div id="requestContainer">
+
+            <div class="no-requests">
+                Loading requests...
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+// ======================================
+// NOTIFICATION
+// ======================================
+
+function showNotification(message, type = "info") {
+
+    const container =
+        document.getElementById("notificationContainer");
+
+    const notification = document.createElement("div");
+
+    notification.className = `notification ${type}`;
+
+    notification.textContent = message;
+
+    container.appendChild(notification);
+
+    setTimeout(() => notification.remove(), 3500);
+}
+
+
+// ======================================
+// AUTHENTICATION
+// ======================================
+
+function getToken() {
+
+    return localStorage.getItem("token");
+
+}
+
+
+// ======================================
+// LOAD FACULTY PROFILE
+// ======================================
+
+function loadFacultyProfile() {
+
+    document.getElementById("facultyName").textContent =
+        localStorage.getItem("username") || "Faculty";
+
+    document.getElementById("facultyId").textContent =
+        localStorage.getItem("userId") || "Faculty ID";
+
+    document.getElementById("facultyDepartment").textContent =
+        localStorage.getItem("department") || "-";
+
+    document.getElementById("facultyEmail").textContent =
+        localStorage.getItem("email") || "-";
+
+}
+
+
+// ======================================
+// STORE REQUESTS
+// ======================================
+
+let allRequests = [];
+
+let activeTab = "Pending";
+
+
+// ======================================
+// SAFE TEXT HELPER
+// ======================================
+
+function addDetail(container, label, value) {
+
+    const paragraph = document.createElement("p");
+
+    const strong = document.createElement("strong");
+
+    strong.textContent = label + ": ";
+
+    paragraph.appendChild(strong);
+
+    paragraph.appendChild(
+        document.createTextNode(
+            value === undefined || value === null || value === ""
+                ? "-"
+                : String(value)
+        )
+    );
+
+    container.appendChild(paragraph);
+
+}
+
+
+// ======================================
+// FETCH PENDING REQUESTS
+// ======================================
+
+async function fetchRequests() {
+
+    const token = getToken();
+
+    const container =
+        document.getElementById("requestContainer");
+
+    if (!token) {
+
+        container.textContent = "Please log in to access this dashboard.";
+
+        showNotification("Authentication required. Please log in.", "error");
+
+        return;
+    }
+
+    container.textContent = "Loading requests...";
+
+    try {
+
+        const response = await fetch("/api/requests", {
+
+            method: "GET",
+
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+
+        });
+
+        const data = await response.json();
+
+        if (response.status === 401 || response.status === 403) {
+
+            container.textContent = "You are not authorized to view these requests.";
+
+            showNotification(
+                data.message || "Access denied.",
+                "error"
+            );
+
+            return;
+        }
+
+        if (!response.ok) {
+
+            throw new Error(data.message || "Failed to fetch requests.");
+
+        }
+
+        if (!Array.isArray(data)) {
+
+            throw new Error("Unexpected server response.");
+
+        }
+
+        allRequests = data;
+
+        renderRequests();
+
+    } catch (error) {
+
+        console.error("Fetch requests error:", error);
+
+        container.textContent = "Unable to load requests. Please try again.";
+
+        showNotification(error.message, "error");
+
+    }
+
+}
+
+
+// ======================================
+// RENDER REQUEST CARDS
+// ======================================
+
+function renderRequests() {
+
+    const container =
+        document.getElementById("requestContainer");
+
+    container.replaceChildren();
+
+    const searchValue =
+        document.getElementById("searchInput").value
+            .trim()
+            .toLowerCase();
+
+    const typeValue =
+        document.getElementById("typeFilter").value;
+
+
+    let filteredRequests = allRequests.filter(request => {
+
+        const matchesTab =
+            activeTab === "all" ||
+            request.status === activeTab;
+
+        const matchesSearch =
+            String(request.studentName || "")
+                .toLowerCase().includes(searchValue) ||
+
+            String(request.studentId || "")
+                .toLowerCase().includes(searchValue);
+
+        const requestType =
+            String(request.requestType || "").toLowerCase();
+
+        const matchesType =
+            typeValue === "all" ||
+            requestType.includes(typeValue);
+
+        return matchesTab && matchesSearch && matchesType;
+
+    });
+
+
+    if (filteredRequests.length === 0) {
+
+        const emptyMessage = document.createElement("div");
+
+        emptyMessage.className = "no-requests";
+
+        emptyMessage.textContent =
+            "No matching requests found.";
+
+        container.appendChild(emptyMessage);
+
+        return;
+    }
+
+
+    filteredRequests.forEach(request => {
+
+        const card = document.createElement("div");
+
+        card.className = "request-card";
+
+
+        // Header
+
+        const header = document.createElement("div");
+
+        header.className = "request-header";
+
+
+        const requestType = document.createElement("div");
+
+        requestType.className = "request-type";
+
+        requestType.textContent =
+            request.requestType || "Student Request";
+
+
+        const requestDate = document.createElement("div");
+
+        requestDate.className = "request-date";
+
+        const date = request.submittedAt
+            ? new Date(request.submittedAt)
+            : null;
+
+        requestDate.textContent =
+            date && !isNaN(date.getTime())
+                ? date.toLocaleString()
+                : "Date unavailable";
+
+
+        header.append(requestType, requestDate);
+
+
+        // Student details
+
+        const details = document.createElement("div");
+
+        details.className = "student-info";
+
+        addDetail(details, "Name", request.studentName);
+
+        addDetail(details, "Student ID", request.studentId);
+
+        addDetail(details, "Course", request.course);
+
+        addDetail(details, "Branch", request.branch);
+
+        addDetail(details, "University", request.university);
+
+        addDetail(details, "Registration Number", request.registrationNo);
+
+        addDetail(details, "College Admission Number", request.collegeAdmissionNo);
+
+        addDetail(details, "Semester", request.semester);
+
+        addDetail(details, "Phone", request.phone);
+
+        addDetail(details, "Reason", request.reason);
+
+        addDetail(details, "Hostel Details", request.hostelDetails);
+
+        addDetail(details, "TC Details", request.tcNo);
+
+
+        // Status
+
+        const statusContainer = document.createElement("div");
+
+        statusContainer.className = "request-status";
+
+
+        const statusBadge = document.createElement("span");
+
+        statusBadge.className = "status-badge";
+
+        statusBadge.textContent = request.status || "Pending";
+
+
+        if (request.status === "Pending") {
+
+            statusBadge.classList.add("status-pending");
+
+        } else if (request.status === "Rejected") {
+
+            statusBadge.classList.add("status-rejected");
+
+        } else {
+
+            statusBadge.classList.add("status-approved");
+
+        }
+
+
+        statusContainer.appendChild(statusBadge);
+
+
+        // Action buttons
+
+        if (request.status === "Pending") {
+
+            const actions = document.createElement("div");
+
+            actions.className = "action-btns";
+
+
+            const approveButton = document.createElement("button");
+
+            approveButton.className = "approve-btn";
+
+            approveButton.textContent = "Approve";
+
+            approveButton.addEventListener("click", () => {
+
+                updateRequestStatus(request._id, "Approved", approveButton);
+
+            });
+
+
+            const rejectButton = document.createElement("button");
+
+            rejectButton.className = "reject-btn";
+
+            rejectButton.textContent = "Reject";
+
+            rejectButton.addEventListener("click", () => {
+
+                updateRequestStatus(request._id, "Rejected", rejectButton);
+
+            });
+
+
+            actions.append(approveButton, rejectButton);
+
+            statusContainer.appendChild(actions);
+
+        }
+
+
+        card.append(header, details, statusContainer);
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// ======================================
+// UPDATE REQUEST STATUS
+// ======================================
+
+async function updateRequestStatus(requestId, status, button) {
+
+    const token = getToken();
+
+    if (!token) {
+
+        showNotification("Please log in again.", "error");
+
+        return;
+
+    }
+
+    if (!confirm(`Are you sure you want to ${status.toLowerCase()} this request?`)) {
+
+        return;
+
+    }
+
+    button.disabled = true;
+
+    button.textContent = "Processing...";
+
+
+    try {
+
+        const response = await fetch(`/api/requests/${encodeURIComponent(requestId)}`, {
+
+            method: "PUT",
+
+            headers: {
+
+                "Content-Type": "application/json",
+
+                "Authorization": `Bearer ${token}`
+
+            },
+
+            body: JSON.stringify({ status })
+
+        });
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(data.message || "Unable to update request.");
+
+        }
+
+
+        showNotification(
+            data.message || `Request ${status.toLowerCase()} successfully.`,
+            "success"
+        );
+
+        await fetchRequests();
+
+
+    } catch (error) {
+
+        console.error("Update request error:", error);
+
+        showNotification(error.message, "error");
+
+        button.disabled = false;
+
+        button.textContent = status === "Approved" ? "Approve" : "Reject";
+
+    }
+
+}
+
+
+// ======================================
+// TAB FILTERING
+// ======================================
+
+document.querySelectorAll(".tab").forEach(tab => {
+
+    tab.addEventListener("click", function() {
+
+        document.querySelectorAll(".tab").forEach(item => {
+
+            item.classList.remove("active");
+
+        });
+
+        this.classList.add("active");
+
+        activeTab = this.dataset.status;
+
+        renderRequests();
+
+    });
+
+});
+
+
+// ======================================
+// SEARCH AND FILTER
+// ======================================
+
+document.getElementById("searchInput").addEventListener(
+    "input",
+    renderRequests
+);
+
+document.getElementById("typeFilter").addEventListener(
+    "change",
+    renderRequests
+);
+
+
+// ======================================
+// REFRESH
+// ======================================
+
+document.getElementById("refreshBtn").addEventListener(
+    "click",
+    fetchRequests
+);
+
+
+// ======================================
+// PROFILE PHOTO
+// ======================================
+
+document.getElementById("photoInput").addEventListener(
+    "change",
+    function(event) {
+
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        const validTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/gif"
+        ];
+
+        if (!validTypes.includes(file.type)) {
+
+            showNotification("Select a JPEG, PNG or GIF image.", "error");
+
+            event.target.value = "";
+
+            return;
+
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+
+            showNotification("Image must be smaller than 5MB.", "error");
+
+            event.target.value = "";
+
+            return;
+
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+
+            document.getElementById("profileImageDisplay").src =
+                e.target.result;
+
+            showNotification("Profile photo updated.", "success");
+
+        };
+
+        reader.readAsDataURL(file);
+
+    }
+);
+
+
+// ======================================
+// INITIALIZE
+// ======================================
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    loadFacultyProfile();
+
+    fetchRequests();
+
+});
+
+</script>
+
+</body>
+</html>

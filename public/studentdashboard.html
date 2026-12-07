@@ -1,0 +1,968 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Genie - Student Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            min-width: 300px;
+            background: #2a2a2a;
+            padding: 20px;
+            border-right: 1px solid #333;
+        }
+
+        .profile-section {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #444;
+        }
+
+        .profile-image-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #444;
+        }
+
+        .profile-image-overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .profile-image-container:hover .profile-image-overlay {
+            opacity: 1;
+        }
+
+        #photoInput {
+            display: none;
+        }
+
+        .student-info {
+            margin-top: 20px;
+        }
+
+        .student-info p {
+            margin: 14px 0;
+            font-size: 14px;
+            color: #ccc;
+            overflow-wrap: anywhere;
+        }
+
+        .edit-profile-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .chat-link {
+            display: block;
+            color: #4CAF50;
+            text-align: center;
+            text-decoration: none;
+            margin-top: 30px;
+            font-size: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 30px;
+            margin-bottom: 25px;
+        }
+
+        .request-form {
+            background: #2a2a2a;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .college-title {
+            font-size: 23px;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #4CAF50;
+        }
+
+        .form-description {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #ccc;
+            line-height: 1.5;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin: 25px 0 18px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #444;
+            color: #4CAF50;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px;
+        }
+
+        .form-col {
+            flex: 1;
+            padding: 0 10px;
+            min-width: 230px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccc;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: #333;
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: white;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .undertaking {
+            background: #333;
+            padding: 18px;
+            border-left: 4px solid #4CAF50;
+            margin: 20px 0;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .undertaking p {
+            margin-top: 7px;
+        }
+
+        .submit-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 13px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            background: #45a049;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .notification {
+            background: #2a2a2a;
+            color: white;
+            padding: 15px 22px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            border-left: 4px solid #2196F3;
+        }
+
+        .notification.success {
+            border-left-color: #4CAF50;
+        }
+
+        .notification.error {
+            border-left-color: #f44336;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 1500;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            position: relative;
+            background: #2a2a2a;
+            margin: 10% auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 8px;
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 25px;
+            cursor: pointer;
+            color: #ccc;
+        }
+
+        @media (max-width: 800px) {
+            .dashboard-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .main-content {
+                padding: 18px;
+            }
+
+            .request-form {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="notification-container" id="notificationContainer"></div>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="profile-section">
+
+            <div class="profile-image-container">
+                <img
+                    id="profileImageDisplay"
+                    class="profile-image"
+                    src="https://placehold.co/120x120?text=Student"
+                    alt="Student Profile"
+                >
+
+                <div
+                    class="profile-image-overlay"
+                    onclick="document.getElementById('photoInput').click()"
+                >
+                    <span>Change Photo</span>
+                </div>
+
+                <input
+                    type="file"
+                    id="photoInput"
+                    accept="image/png,image/jpeg,image/gif"
+                >
+            </div>
+
+            <h2 id="studentName">Student</h2>
+            <p id="studentId">Student ID</p>
+
+            <button
+                class="edit-profile-btn"
+                onclick="openEditProfile()"
+            >
+                Edit Profile
+            </button>
+
+        </div>
+
+        <div class="student-info">
+            <p>Course: <span id="studentCourse">-</span></p>
+            <p>Branch: <span id="studentBranch">-</span></p>
+            <p>Semester: <span id="studentSemester">-</span></p>
+            <p>Registration No: <span id="studentRegNo">-</span></p>
+        </div>
+
+        <a class="chat-link" href="http://localhost:5002">
+            Chat
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <h1 class="page-title">Request Certificate</h1>
+
+        <div class="request-form">
+
+            <h2 class="college-title">
+                GOVERNMENT ENGINEERING COLLEGE IDUKKI
+            </h2>
+
+            <p class="form-description">
+                APPLICATION FOR RECOMMENDATION / ATTESTATION /
+                CERTIFICATES / RETURN OF TESTIMONIALS / REFUND OF FEES
+            </p>
+
+            <form id="certificateRequestForm">
+
+                <h3 class="section-title">APPLICANT'S DETAILS</h3>
+
+                <div class="form-group">
+                    <label for="name">1. Name of student/applicant</label>
+                    <input type="text" id="name" required>
+                </div>
+
+
+                <div class="form-group">
+                    <label>2. Course/programme and branch</label>
+
+                    <div class="form-row">
+
+                        <div class="form-col">
+                            <label for="course">Course</label>
+
+                            <select id="course" required>
+                                <option value="">Select Course</option>
+                                <option value="B.Tech">B.Tech</option>
+                                <option value="M.Tech">M.Tech</option>
+                            </select>
+                        </div>
+
+                        <div class="form-col">
+                            <label for="branch">Branch</label>
+
+                            <select id="branch" required>
+                                <option value="">Select Branch</option>
+                                <option value="CS">CS</option>
+                                <option value="EE">EE</option>
+                                <option value="EC">EC</option>
+                                <option value="IT">IT</option>
+                                <option value="ME">ME</option>
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>3. Details of admission to college and hostel</label>
+
+                    <div class="form-row">
+
+                        <div class="form-col">
+                            <label for="collegeAdmissionNo">
+                                College Admission No.
+                            </label>
+
+                            <input
+                                type="text"
+                                id="collegeAdmissionNo"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-row" style="margin-top:15px">
+
+                        <div class="form-col">
+                            <label for="university">University</label>
+
+                            <select id="university" required>
+                                <option value="">Select University</option>
+                                <option value="MGU">MGU</option>
+                                <option value="KTU">KTU</option>
+                            </select>
+                        </div>
+
+                        <div class="form-col">
+                            <label for="regNo">Registration No.</label>
+                            <input type="text" id="regNo" required>
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-row" style="margin-top:15px">
+
+                        <div class="form-col">
+                            <label for="semester">Current Semester</label>
+
+                            <select id="semester" required>
+                                <option value="">Select Semester</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6">6</option>
+                                <option value="7">7</option>
+                                <option value="8">8</option>
+                            </select>
+                        </div>
+
+                        <div class="form-col">
+                            <label for="hostelDetails">
+                                Hostel Name and Date of Admission
+                            </label>
+
+                            <input
+                                type="text"
+                                id="hostelDetails"
+                                placeholder="e.g. Men's Hostel, 01/08/2023"
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-row" style="margin-top:15px">
+
+                        <div class="form-col">
+                            <label for="tcNo">
+                                TC No. and date (if applicable)
+                            </label>
+
+                            <input
+                                type="text"
+                                id="tcNo"
+                                placeholder="e.g. TC123456, 15/06/2023"
+                            >
+                        </div>
+
+                        <div class="form-col">
+                            <label for="phone">Phone Number</label>
+                            <input
+                                type="tel"
+                                id="phone"
+                                maxlength="10"
+                                pattern="[6-9][0-9]{9}"
+                                placeholder="10-digit mobile number"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+                    <label for="reason">
+                        4. Reason for requesting the certificate
+                    </label>
+
+                    <textarea
+                        id="reason"
+                        rows="4"
+                        required
+                    ></textarea>
+                </div>
+
+
+                <div class="undertaking">
+
+                    <strong>5. Applicant's Undertaking:</strong>
+
+                    <p>
+                        (a) I certify that all the information given above is true.
+                    </p>
+
+                    <p>
+                        (b) No police/court/institute cases of law-and-order/
+                        indiscipline are pending against me.
+                    </p>
+
+                    <p>
+                        (c) I undertake to return the testimonials taken from
+                        the office within 3 days from the date of receipt.
+                    </p>
+
+                    <p>
+                        (d) I am not in receipt of any other scholarship/
+                        stipend/financial aid, and shall retain only one.
+                    </p>
+
+                    <p>
+                        (e) I agree to legal and punitive actions against me
+                        if I enjoy more than one scholarship/stipend at a time.
+                    </p>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="submit-btn"
+                    id="submitRequestBtn"
+                >
+                    Submit Request
+                </button>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- EDIT PROFILE MODAL -->
+<div id="editProfileModal" class="modal">
+
+    <div class="modal-content">
+
+        <span class="close-btn" onclick="closeEditProfile()">
+            &times;
+        </span>
+
+        <h2>Edit Profile</h2>
+
+        <form id="editProfileForm">
+
+            <div class="form-group">
+                <label for="editName">Name</label>
+                <input type="text" id="editName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="editContact">Contact Number</label>
+                <input type="tel" id="editContact" maxlength="10">
+            </div>
+
+            <div class="form-group">
+                <label for="editEmail">Email</label>
+                <input type="email" id="editEmail">
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Save Changes
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// ======================================
+// NOTIFICATION
+// ======================================
+
+function showNotification(message, type = "info") {
+
+    const container = document.getElementById("notificationContainer");
+
+    const notification = document.createElement("div");
+
+    notification.className = `notification ${type}`;
+
+    notification.textContent = message;
+
+    container.appendChild(notification);
+
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+
+// ======================================
+// LOAD STUDENT INFORMATION
+// ======================================
+
+function loadStudentProfile() {
+
+    const username = localStorage.getItem("username") || "Student";
+
+    const userId = localStorage.getItem("userId") || "Not available";
+
+    const course = localStorage.getItem("course") || "-";
+
+    const branch = localStorage.getItem("branch") || "-";
+
+    const semester = localStorage.getItem("semester") || "-";
+
+    const registrationNo =
+        localStorage.getItem("registrationNo") || "-";
+
+    const email = localStorage.getItem("email") || "";
+
+    document.getElementById("studentName").textContent = username;
+
+    document.getElementById("studentId").textContent = userId;
+
+    document.getElementById("studentCourse").textContent = course;
+
+    document.getElementById("studentBranch").textContent = branch;
+
+    document.getElementById("studentSemester").textContent = semester;
+
+    document.getElementById("studentRegNo").textContent = registrationNo;
+
+    document.getElementById("name").value = username;
+
+    document.getElementById("course").value = course;
+
+    document.getElementById("branch").value = branch;
+
+    document.getElementById("semester").value = semester;
+
+    document.getElementById("regNo").value = registrationNo;
+
+    document.getElementById("editName").value = username;
+
+    document.getElementById("editEmail").value = email;
+
+}
+
+
+// ======================================
+// PHOTO UPLOAD
+// ======================================
+
+function handlePhotoUpload(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const validTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/gif"
+    ];
+
+    if (!validTypes.includes(file.type)) {
+        showNotification("Please select a valid image.", "error");
+        event.target.value = "";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        showNotification("Image must be smaller than 5MB.", "error");
+        event.target.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        document.getElementById("profileImageDisplay").src =
+            e.target.result;
+
+        showNotification("Profile photo updated.", "success");
+    };
+
+    reader.readAsDataURL(file);
+}
+
+
+// ======================================
+// EDIT PROFILE
+// ======================================
+
+function openEditProfile() {
+
+    document.getElementById("editProfileModal").style.display = "block";
+
+}
+
+function closeEditProfile() {
+
+    document.getElementById("editProfileModal").style.display = "none";
+
+}
+
+
+// ======================================
+// SAVE LOCAL PROFILE CHANGES
+// ======================================
+
+document.getElementById("editProfileForm").addEventListener(
+    "submit",
+    function(e) {
+
+        e.preventDefault();
+
+        const name = document.getElementById("editName").value.trim();
+
+        const contact = document.getElementById("editContact").value.trim();
+
+        const email = document.getElementById("editEmail").value.trim();
+
+        if (!name) {
+            showNotification("Please enter your name.", "error");
+            return;
+        }
+
+        localStorage.setItem("username", name);
+
+        localStorage.setItem("email", email);
+
+        localStorage.setItem("phone", contact);
+
+        document.getElementById("studentName").textContent = name;
+
+        document.getElementById("name").value = name;
+
+        closeEditProfile();
+
+        showNotification(
+            "Profile updated on this browser. Account details are not changed on the server.",
+            "info"
+        );
+
+    }
+);
+
+
+// ======================================
+// SUBMIT CERTIFICATE REQUEST
+// ======================================
+
+document.getElementById("certificateRequestForm").addEventListener(
+    "submit",
+    async function(e) {
+
+        e.preventDefault();
+
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+
+            showNotification("Please log in first.", "error");
+
+            return;
+        }
+
+        const requestData = {
+
+            studentName:
+                document.getElementById("name").value.trim(),
+
+            course:
+                document.getElementById("course").value,
+
+            branch:
+                document.getElementById("branch").value,
+
+            university:
+                document.getElementById("university").value,
+
+            registrationNo:
+                document.getElementById("regNo").value.trim(),
+
+            collegeAdmissionNo:
+                document.getElementById("collegeAdmissionNo").value.trim(),
+
+            semester:
+                document.getElementById("semester").value,
+
+            requestType: "Certificate Request",
+
+            reason:
+                document.getElementById("reason").value.trim(),
+
+            hostelDetails:
+                document.getElementById("hostelDetails").value.trim(),
+
+            tcNo:
+                document.getElementById("tcNo").value.trim(),
+
+            phone:
+                document.getElementById("phone").value.trim()
+
+        };
+
+
+        if (!/^[6-9][0-9]{9}$/.test(requestData.phone)) {
+
+            showNotification(
+                "Please enter a valid 10-digit phone number.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        const submitButton =
+            document.getElementById("submitRequestBtn");
+
+        submitButton.disabled = true;
+
+        submitButton.textContent = "Submitting...";
+
+
+        try {
+
+            const response = await fetch("/api/requests", {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type": "application/json",
+
+                    "Authorization": `Bearer ${token}`
+
+                },
+
+                body: JSON.stringify(requestData)
+
+            });
+
+
+            const data = await response.json();
+
+
+            if (response.ok) {
+
+                showNotification(
+                    "Certificate request submitted successfully!",
+                    "success"
+                );
+
+                this.reset();
+
+                loadStudentProfile();
+
+            } else {
+
+                showNotification(
+                    data.message || "Failed to submit request.",
+                    "error"
+                );
+
+            }
+
+        } catch (error) {
+
+            console.error("Request submission error:", error);
+
+            showNotification(
+                "Unable to connect to the server.",
+                "error"
+            );
+
+        } finally {
+
+            submitButton.disabled = false;
+
+            submitButton.textContent = "Submit Request";
+
+        }
+
+    }
+);
+
+
+// ======================================
+// CLOSE MODAL WHEN CLICKING OUTSIDE
+// ======================================
+
+window.addEventListener("click", function(event) {
+
+    const modal = document.getElementById("editProfileModal");
+
+    if (event.target === modal) {
+        closeEditProfile();
+    }
+
+});
+
+
+// ======================================
+// INITIALIZE DASHBOARD
+// ======================================
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    loadStudentProfile();
+
+    document.getElementById("photoInput").addEventListener(
+        "change",
+        handlePhotoUpload
+    );
+
+});
+
+</script>
+
+</body>
+</html>
